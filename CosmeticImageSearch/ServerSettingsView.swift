@@ -44,7 +44,6 @@ struct ServerSettingsView: View {
                 if let statusMessage {
                     Text(statusMessage)
                         .foregroundStyle(statusIsError ? .red : .green)
-                        .accessibilityLiveRegion(.polite)
                 }
             }
 
