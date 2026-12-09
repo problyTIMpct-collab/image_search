@@ -1,0 +1,63 @@
+[
+  {
+    "name": "gel mask",
+    "aliases": ["AHA gel mask", "mask"]
+  },
+  {
+    "name": "cleansing foam",
+    "aliases": [
+      "intimate cleansing foam",
+      "foam cleanser",
+      "bọt rửa mặt",
+      "클렌징 폼"
+    ]
+  },
+  {
+    "name": "shower oil",
+    "aliases": ["in-shower moisturizing oil"]
+  },
+  {
+    "name": "bath oil",
+    "aliases": ["huile de bain"]
+  },
+  {
+    "name": "micellar water",
+    "aliases": [
+      "eau micellaire",
+      "nước tẩy trang",
+      "micellar"
+    ]
+  },
+  {
+    "name": "gel cream",
+    "aliases": ["brightening gel cream", "gel moisturizer"]
+  },
+  {
+    "name": "moisturizer",
+    "aliases": ["moisturiser", "hydrating moisturizer", "kem dưỡng ẩm"]
+  },
+  {
+    "name": "serum",
+    "aliases": ["face serum", "세럼", "essence serum"]
+  },
+  {
+    "name": "cleanser",
+    "aliases": ["face wash", "facial cleanser", "sữa rửa mặt"]
+  },
+  {
+    "name": "toner",
+    "aliases": ["tonic", "nước cân bằng"]
+  },
+  {
+    "name": "sunscreen",
+    "aliases": ["sun screen", "sun protection", "kem chống nắng"]
+  },
+  {
+    "name": "lotion",
+    "aliases": ["body lotion", "face lotion"]
+  },
+  {
+    "name": "cream",
+    "aliases": ["face cream", "day cream", "night cream"]
+  }
+]
