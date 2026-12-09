@@ -10,7 +10,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Archive unsigned iOS app
         run: |
@@ -34,7 +34,7 @@ jobs:
           /usr/bin/zip -qry "$GITHUB_WORKSPACE/CosmeticImageSearch.ipa" Payload
 
       - name: Upload IPA artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: CosmeticImageSearch-unsigned-ipa
           path: CosmeticImageSearch.ipa
