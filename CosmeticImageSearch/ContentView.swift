@@ -8,6 +8,7 @@ struct ContentView: View {
     @State private var selectedPhoto: UIImage?
     @State private var isLoadingPhoto = false
     @State private var isCameraPresented = false
+    @State private var isScanFlowPresented = false
     @State private var activeAlert: HomeAlert?
 
     var body: some View {
@@ -74,9 +75,18 @@ struct ContentView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 16))
                                 .accessibilityLabel("Selected cosmetic product photo")
 
-                            Text("Photo preview is ready. Scanning and Google search are coming in the next step.")
+                            Text("Review the photo, crop or rotate it, and scan the label.")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
+
+                            Button {
+                                isScanFlowPresented = true
+                            } label: {
+                                Label("Continue to scan", systemImage: "text.viewfinder")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.large)
 
                             Button {
                                 self.selectedPhoto = nil
@@ -114,6 +124,20 @@ struct ContentView: View {
                     }
                 )
                 .ignoresSafeArea()
+            }
+            .fullScreenCover(isPresented: $isScanFlowPresented) {
+                NavigationStack {
+                    if let selectedPhoto {
+                        ScanPreparationView(initialPhotos: [selectedPhoto]) {
+                            self.selectedPhoto = nil
+                            selectedPhotoItem = nil
+                            isScanFlowPresented = false
+                        }
+                    } else {
+                        Text("Choose a photo before scanning.")
+                            .padding()
+                    }
+                }
             }
             .task(id: selectedPhotoItem) {
                 await loadSelectedPhoto()

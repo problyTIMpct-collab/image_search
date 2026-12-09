@@ -12,6 +12,12 @@
 		A10000000000000000000004 /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000015 /* CameraPicker.swift */; };
 		A10000000000000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000016 /* Assets.xcassets */; };
 		A10000000000000000000006 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000017 /* LaunchScreen.storyboard */; };
+		A10000000000000000000007 /* ImageProcessing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000018 /* ImageProcessing.swift */; };
+		A10000000000000000000008 /* ScanModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000019 /* ScanModels.swift */; };
+		A10000000000000000000009 /* ScanViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001A /* ScanViewModel.swift */; };
+		A1000000000000000000000A /* CropEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001B /* CropEditorView.swift */; };
+		A1000000000000000000000B /* ScanPreparationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001C /* ScanPreparationView.swift */; };
+		A1000000000000000000000C /* ScanResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001D /* ScanResultsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +27,12 @@
 		A10000000000000000000015 /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
 		A10000000000000000000016 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A10000000000000000000017 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		A10000000000000000000018 /* ImageProcessing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageProcessing.swift; sourceTree = "<group>"; };
+		A10000000000000000000019 /* ScanModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanModels.swift; sourceTree = "<group>"; };
+		A1000000000000000000001A /* ScanViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanViewModel.swift; sourceTree = "<group>"; };
+		A1000000000000000000001B /* CropEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CropEditorView.swift; sourceTree = "<group>"; };
+		A1000000000000000000001C /* ScanPreparationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanPreparationView.swift; sourceTree = "<group>"; };
+		A1000000000000000000001D /* ScanResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanResultsView.swift; sourceTree = "<group>"; };
 		A10000000000000000000013 /* CosmeticImageSearch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CosmeticImageSearch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -52,6 +64,12 @@
 				A10000000000000000000015 /* CameraPicker.swift */,
 				A10000000000000000000016 /* Assets.xcassets */,
 				A10000000000000000000017 /* LaunchScreen.storyboard */,
+				A10000000000000000000018 /* ImageProcessing.swift */,
+				A10000000000000000000019 /* ScanModels.swift */,
+				A1000000000000000000001A /* ScanViewModel.swift */,
+				A1000000000000000000001B /* CropEditorView.swift */,
+				A1000000000000000000001C /* ScanPreparationView.swift */,
+				A1000000000000000000001D /* ScanResultsView.swift */,
 			);
 			path = CosmeticImageSearch;
 			sourceTree = "<group>";
@@ -125,6 +143,12 @@
 				A10000000000000000000002 /* ContentView.swift in Sources */,
 				A10000000000000000000003 /* ServerSettingsView.swift in Sources */,
 				A10000000000000000000004 /* CameraPicker.swift in Sources */,
+				A10000000000000000000007 /* ImageProcessing.swift in Sources */,
+				A10000000000000000000008 /* ScanModels.swift in Sources */,
+				A10000000000000000000009 /* ScanViewModel.swift in Sources */,
+				A1000000000000000000000A /* CropEditorView.swift in Sources */,
+				A1000000000000000000000B /* ScanPreparationView.swift in Sources */,
+				A1000000000000000000000C /* ScanResultsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

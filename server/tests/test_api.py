@@ -4,6 +4,7 @@ import json
 import tempfile
 import time
 import unittest
+import uuid
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -12,7 +13,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from server.access_tokens import AccessTokenStore
-from server.app import BoundedScanQueue, create_app
+from server.app import BoundedScanQueue, ScanProgressRegistry, create_app
 from server.surya_engine import OCRSegment, SuryaOCREngine
 
 
@@ -155,6 +156,38 @@ class ScanEndpointTests(unittest.TestCase):
         self.assertIn("ocr_ms", data["timing"])
         self.assertLessEqual(max(self.engine.received_image_sizes[0]), 2)
 
+    def test_scan_progress_is_authenticated_and_reports_completion(self):
+        scan_id = str(uuid.uuid4())
+        response = self.scan(
+            headers={
+                **self.headers,
+                "X-Scan-ID": scan_id,
+            }
+        )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        progress = self.client.get(
+            f"/v1/scan/{scan_id}/progress",
+            headers=self.headers,
+        )
+        self.assertEqual(progress.status_code, 200)
+        self.assertEqual(progress.json(), {"stage": "complete"})
+        rejected = self.client.get(
+            f"/v1/scan/{scan_id}/progress",
+            headers={"Authorization": "Bearer wrong-token"},
+        )
+        self.assertEqual(rejected.status_code, 401)
+
+    def test_scan_rejects_malformed_progress_id(self):
+        response = self.scan(
+            headers={
+                **self.headers,
+                "X-Scan-ID": "not-a-uuid",
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+
     def test_empty_ocr_returns_no_query(self):
         self.engine.segments = []
 
@@ -252,6 +285,15 @@ class ScanQueueTests(unittest.TestCase):
             await queue.release()
 
         asyncio.run(exercise_queue())
+
+
+class ScanProgressRegistryTests(unittest.TestCase):
+    def test_old_progress_entries_expire(self):
+        registry = ScanProgressRegistry(retention_seconds=1)
+        registry.set("scan-1", "reading_text")
+
+        with patch("server.app.time.monotonic", return_value=time.monotonic() + 2):
+            self.assertIsNone(registry.get("scan-1"))
 
 
 if __name__ == "__main__":

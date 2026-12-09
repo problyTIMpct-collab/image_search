@@ -4,12 +4,14 @@ import asyncio
 import io
 import logging
 import re
+import threading
 import time
+import uuid
 import warnings
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Sequence
+from typing import Callable, Sequence
 
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
@@ -126,6 +128,39 @@ class BoundedScanQueue:
             self.outstanding -= 1
 
 
+class ScanProgressRegistry:
+    def __init__(self, *, retention_seconds: float = 120, max_entries: int = 128):
+        self.retention_seconds = retention_seconds
+        self.max_entries = max_entries
+        self._entries: dict[str, tuple[str, float]] = {}
+        self._lock = threading.Lock()
+
+    def set(self, scan_id: str, stage: str) -> None:
+        now = time.monotonic()
+        with self._lock:
+            self._remove_expired(now)
+            if scan_id not in self._entries and len(self._entries) >= self.max_entries:
+                oldest_id = min(self._entries, key=lambda key: self._entries[key][1])
+                del self._entries[oldest_id]
+            self._entries[scan_id] = (stage, now)
+
+    def get(self, scan_id: str) -> str | None:
+        now = time.monotonic()
+        with self._lock:
+            self._remove_expired(now)
+            entry = self._entries.get(scan_id)
+            return entry[0] if entry is not None else None
+
+    def _remove_expired(self, now: float) -> None:
+        expired = [
+            scan_id
+            for scan_id, (_, updated_at) in self._entries.items()
+            if now - updated_at >= self.retention_seconds
+        ]
+        for scan_id in expired:
+            del self._entries[scan_id]
+
+
 def _validate_bearer_token(
     authorization: str | None, token_store: AccessTokenStore
 ) -> str:
@@ -202,6 +237,7 @@ def _run_scan(
     max_dimension: int,
     upload_ms: float,
     started_at: float,
+    progress_callback: Callable[[str], None] | None = None,
 ) -> dict[str, object]:
     decode_started = time.perf_counter()
     images: list[Image.Image] = []
@@ -216,12 +252,16 @@ def _run_scan(
             )
         decode_ms = (time.perf_counter() - decode_started) * 1000
 
+        if progress_callback is not None:
+            progress_callback("reading_text")
         ocr_started = time.perf_counter()
         segments: list[OCRSegment] = engine.recognize(images)
         ocr_ms = (time.perf_counter() - ocr_started) * 1000
 
         text = "\n".join(segment.text for segment in segments if segment.text.strip())
         language = _detect_language(text)
+        if progress_callback is not None:
+            progress_callback("finding_keywords")
         keyword_started = time.perf_counter()
         result = build_search(
             text,
@@ -337,6 +377,7 @@ def create_app(
         rate_limit_window_seconds,
     )
     application.state.scan_queue = BoundedScanQueue(max_outstanding_scans)
+    application.state.scan_progress = ScanProgressRegistry()
 
     @application.get("/health")
     async def health(authorization: str | None = Header(default=None)):
@@ -351,18 +392,40 @@ def create_app(
             raise HTTPException(status_code=503, detail=message)
         return {"status": "ready"}
 
+    @application.get("/v1/scan/{scan_id}/progress")
+    async def scan_progress(
+        scan_id: str,
+        authorization: str | None = Header(default=None),
+    ):
+        _validate_bearer_token(authorization, application.state.token_store)
+        try:
+            normalized_scan_id = str(uuid.UUID(scan_id))
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid scan ID.") from None
+        stage = application.state.scan_progress.get(normalized_scan_id)
+        if stage is None:
+            raise HTTPException(status_code=404, detail="Scan progress was not found.")
+        return {"stage": stage}
+
     @application.post("/v1/scan")
     async def scan(
         images: list[UploadFile] = File(...),
         authorization: str | None = Header(default=None),
+        scan_id_header: str | None = Header(default=None, alias="X-Scan-ID"),
     ):
         started_at = time.perf_counter()
         reserved = False
+        scan_id: str | None = None
         try:
             token_digest = _validate_bearer_token(
                 authorization,
                 application.state.token_store,
             )
+            if scan_id_header is not None:
+                try:
+                    scan_id = str(uuid.UUID(scan_id_header))
+                except ValueError:
+                    raise HTTPException(status_code=400, detail="Invalid scan ID.") from None
             if not application.state.rate_limiter.allow(token_digest):
                 raise HTTPException(
                     status_code=429,
@@ -389,6 +452,8 @@ def create_app(
                     status_code=429,
                     detail="The scan queue is full. Try again shortly.",
                 )
+            if scan_id is not None:
+                application.state.scan_progress.set(scan_id, "waiting")
 
             upload_started = time.perf_counter()
             payloads: list[bytes] = []
@@ -407,6 +472,11 @@ def create_app(
 
             async with application.state.scan_queue.active_scan:
                 try:
+                    progress_callback = (
+                        lambda stage: application.state.scan_progress.set(scan_id, stage)
+                        if scan_id is not None
+                        else None
+                    )
                     return await asyncio.to_thread(
                         _run_scan,
                         application.state.ocr_engine,
@@ -415,6 +485,7 @@ def create_app(
                         max_dimension=max_dimension,
                         upload_ms=upload_ms,
                         started_at=started_at,
+                        progress_callback=progress_callback,
                     )
                 except ImageTooLargeError as error:
                     raise HTTPException(
@@ -443,6 +514,8 @@ def create_app(
                         detail="OCR processing failed. The photo was not saved.",
                     ) from None
         finally:
+            if scan_id is not None:
+                application.state.scan_progress.set(scan_id, "complete")
             if reserved:
                 await application.state.scan_queue.release()
             for upload in images:

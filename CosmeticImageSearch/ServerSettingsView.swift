@@ -134,22 +134,7 @@ struct ServerSettingsView: View {
     }
 
     private func makeHealthURL(from address: String) -> URL? {
-        let trimmedAddress = address.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard var components = URLComponents(string: trimmedAddress),
-              components.scheme?.lowercased() == "https",
-              components.host != nil,
-              components.user == nil,
-              components.password == nil,
-              components.query == nil,
-              components.fragment == nil else {
-            return nil
-        }
-        components.path = components.path
-            .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        components.path = components.path.isEmpty
-            ? "/health"
-            : "/\(components.path)/health"
-        return components.url
+        ServerURLBuilder.make(endpoint: "health", from: address)
     }
 
     private func setStatus(_ message: String, isError: Bool) {
@@ -158,7 +143,7 @@ struct ServerSettingsView: View {
     }
 }
 
-private enum SecureTokenStore {
+enum SecureTokenStore {
     private static let account = "server-access-token"
 
     static func read() throws -> String? {
